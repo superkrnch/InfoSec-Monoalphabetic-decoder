@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monoalphabetic Decoder</title>
+  <link rel="stylesheet" href="decoder.css">
+</head>
+<body>
+
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Monoalphabetic Decoder</h1>
+        <p class="sub">
+          Using mapping:
+          <span class="mono">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span> →
+          <span class="mono">DEFGHIJKLMNOPQRSTUVWXYZABC</span>
+        </p>
+      </div>
+      <div class="pill">Shift +3</div>
+    </header>
+
+    <div class="grid">
+
+      <!-- Input -->
+      <section class="card">
+        <label for="cipher">Ciphertext</label>
+        <textarea id="cipher" placeholder="Enter ciphertext..."></textarea>
+
+        <div class="toolbar">
+          <div class="btns">
+            <button class="primary" id="decodeBtn">Decode</button>
+            <button id="swapBtn">Swap</button>
+            <button id="clearBtn">Clear</button>
+            <button id="copyBtn">Copy</button>
+          </div>
+          <div class="hint">Spaces & punctuation remain unchanged.</div>
+        </div>
+
+        <div class="status" id="status"></div>
+      </section>
+
+      <!-- Output -->
+      <section class="card">
+        <label for="plain">Plaintext</label>
+        <textarea id="plain" readonly placeholder="Decoded text appears here..."></textarea>
+
+        <div class="map">
+          <div class="line"><span class="k">PLAIN</span> ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+          <div class="line"><span class="k">CIPHER</span> DEFGHIJKLMNOPQRSTUVWXYZABC</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+const PLAIN  = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const CIPHER = "DEFGHIJKLMNOPQRSTUVWXYZABC";
+
+const decMap = new Map();
+for (let i = 0; i < 26; i++) {
+  decMap.set(CIPHER[i], PLAIN[i]);
+}
+
+function decodeText(text) {
+  let output = "";
+  for (let ch of text) {
+    const upper = ch.toUpperCase();
+    if (decMap.has(upper)) {
+      const decoded = decMap.get(upper);
+      output += (ch === upper) ? decoded : decoded.toLowerCase();
+    } else {
+      output += ch;
+    }
+  }
+  return output;
+}
+
+const cipherEl = document.getElementById("cipher");
+const plainEl = document.getElementById("plain");
+const statusEl = document.getElementById("status");
+
+function updateStatus(msg, good = true) {
+  statusEl.className = "status " + (good ? "good" : "bad");
+  statusEl.textContent = msg;
+}
+
+document.getElementById("decodeBtn").onclick = () => {
+  const text = cipherEl.value;
+  plainEl.value = decodeText(text);
+  if (!text.trim()) updateStatus("Enter ciphertext first.", false);
+  else updateStatus("Decoded successfully.");
+};
+
+cipherEl.addEventListener("input", () => {
+  plainEl.value = decodeText(cipherEl.value);
+});
+
+document.getElementById("clearBtn").onclick = () => {
+  cipherEl.value = "";
+  plainEl.value = "";
+  statusEl.textContent = "";
+};
+
+document.getElementById("swapBtn").onclick = () => {
+  const a = cipherEl.value;
+  cipherEl.value = plainEl.value;
+  plainEl.value = a;
+};
+
+document.getElementById("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(plainEl.value);
+    updateStatus("Copied to clipboard.");
+  } catch {
+    updateStatus("Clipboard blocked.", false);
+  }
+};
+
+// Demo
+cipherEl.value = "PRP";
+plainEl.value = decodeText(cipherEl.value);
+updateStatus("Demo loaded: PRP → MOM");
+</script>
+
+</body>
+</html>
